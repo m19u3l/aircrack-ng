@@ -607,34 +607,39 @@ int readLine(char line[], int maxlength)
 
 int hexToInt(char s[], int len)
 {
-	int i = 0;
-	int convert = -1;
-	int value = 0;
+        int i = 0;
+        int convert = -1;
+        int value = 0;
 
-	// Remove leading 0 (and also the second char that can be x or X)
+        // Remove leading 0 (and also the second char that can be x or X)
 
-	while (i < len)
-	{
-		if (s[i] != '0' || (i == 1 && toupper((int) s[i]) != 'X')) break;
+        if (len > 1 && s[0] == '0' && (s[1] == 'x' || s[1] == 'X'))
+        {
+                i = 2;
+        }
+        else
+        {
+                while (i < len && s[i] == '0')
+                {
+                        ++i;
+                }
+        }
 
-		++i;
-	}
+        // Convert to hex
 
-	// Convert to hex
+        while (i < len)
+        {
+                convert = hexCharToInt((unsigned char) s[i]);
 
-	while (i < len)
-	{
-		convert = hexCharToInt((unsigned char) s[i]);
+                // If conversion failed, return -1
+                if (convert == -1) return -1;
 
-		// If conversion failed, return -1
-		if (convert == -1) return -1;
+                value = (value * HEX_BASE) + convert;
 
-		value = (value * HEX_BASE) + convert;
+                ++i;
+        }
 
-		++i;
-	}
-
-	return value;
+        return value;
 }
 
 char * get_current_working_directory(void)
